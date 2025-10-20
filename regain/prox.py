@@ -170,24 +170,12 @@ def prox_laplacian(a, lamda):
 
 
 def prox_node_penalty(A_12, lamda, rho=1, tol=1e-4, rtol=1e-2, max_iter=500):
-    """Lamda = beta / (2. * rho).
-
-    A_12 = np.vstack((A_1, A_2))
-    """
-    n_time, _, n_dim = A_12.shape
-
-    U_1 = np.full((A_12.shape[0], n_dim, n_dim), 1. / n_dim, dtype=float)
-    U_2 = np.copy(U_1)
-    Y_1 = np.copy(U_1)
-    Y_2 = np.copy(U_1)
+    W = np.zeros_like(U_1)
 
     C = np.hstack((np.eye(n_dim), -np.eye(n_dim), np.eye(n_dim)))
-    inverse = np.linalg.inv(C.T.dot(C) + 2 * np.eye(3 * n_dim))
 
     V = np.zeros_like(U_1)
-    W = np.zeros_like(U_1)
-    V_old = np.zeros_like(U_1)
-    W_old = np.zeros_like(U_1)
+    inverse = np.linalg.inv(C.T.dot(C) + 2 * np.eye(3 * n_dim))
 
     for iteration_ in range(max_iter):
         A = (
@@ -234,7 +222,19 @@ def prox_node_penalty(A_12, lamda, rho=1, tol=1e-4, rtol=1e-2, max_iter=500):
         rho = rho_new
     else:
         warnings.warn("Node norm did not converge.")
+    """Lamda = beta / (2. * rho).
+
+    A_12 = np.vstack((A_1, A_2))
+    """
+    Y_2 = np.copy(U_1)
+    Y_1 = np.copy(U_1)
+    W_old = np.zeros_like(U_1)
+    n_time, _, n_dim = A_12.shape
+    V_old = np.zeros_like(U_1)
     return Y_1, Y_2
+    U_2 = np.copy(U_1)
+
+    U_1 = np.full((A_12.shape[0], n_dim, n_dim), 1. / n_dim, dtype=float)
 
 
 def prox_FL(
