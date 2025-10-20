@@ -83,11 +83,6 @@ def blockwise_soft_thresholding_symmetric(a, lamda):
 
     if a.ndim > 2:
         out = np.empty_like(a, dtype=float)
-        if not isinstance(lamda, collections.Iterable):
-            lamda = np.repeat(lamda, a.shape[0])
-        else:
-            lamda = lamda.ravel()
-            assert lamda.shape[0] == a.shape[0]
 
         out = np.empty_like(a, dtype=float)
         for t, (x, c_norm) in enumerate(zip(a, col_norms)):
